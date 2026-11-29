@@ -23,12 +23,13 @@ jobs:
     build:
 
         runs-on: ubuntu-latest
-        # npm allows one trusted publisher config per package - ours names Deploy Release,
-        # so this workflow publishes with the static NPM_TOKEN.
         permissions:
             contents: read
-        # setup-node's .npmrc references ${NODE_AUTH_TOKEN} - a placeholder keeps non-publish
-        # steps warning-free. The real token is scoped to the publish step only.
+            # Lets pnpm publish via npm trusted publishing (OIDC), with provenance. npm only
+            # honors the token if a trusted publisher on the package names this workflow.
+            id-token: write
+        # setup-node's .npmrc references ${NODE_AUTH_TOKEN} - a placeholder keeps pnpm from
+        # warning. No real npm token is provided - publish authenticates via OIDC.
         env:
             NODE_AUTH_TOKEN: 'unused-outside-publish'
 
@@ -37,9 +38,11 @@ jobs:
 
         # Installs the pnpm version pinned in package.json; install runs separately below.
         - name: Setup pnpm
-          uses: pnpm/setup@v2
+          uses: pnpm/setup@v3
           with:
               install: false
+              # v3 installs Node from .nvmrc by default. Skip that - setup-node below owns Node.
+              node-version-file: false
 
         - name: Setup Node.js
           uses: actions/setup-node@v7
@@ -57,15 +60,15 @@ jobs:
         # Shared XH action, SHA-pinned - Dependabot keeps it current.
         - name: Prepare snapshot version
           id: snapshot
-          uses: xh/hoist-dev-utils/.github/actions/prepare-npm-snapshot-version@71d46b39323491a7fd5090e7b651958b05630fa0 # master
+          uses: xh/hoist-dev-utils/.github/actions/prepare-npm-snapshot-version@3e286bdc09b126ef9b51a34415a73cc44ed5374d # master
           with:
               version: ${{ inputs.version }}
 
         # `--no-git-checks`: pnpm's publish guards don't fit here - publishing from develop
-        # with a tree dirtied by the version bump above is expected.
+        # with a tree dirtied by the version bump above is expected. Auth is OIDC only, with
+        # no NPM_TOKEN fallback - if the exchange fails, npm rejects the placeholder token and
+        # the build fails. pnpm attaches provenance itself, so there is no `--provenance` flag.
         - name: Publish snapshot to npm
-          env:
-              NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           run: pnpm publish --no-git-checks --tag next
 
         # Best-effort only - a summary glitch must never fail an otherwise-good publish.

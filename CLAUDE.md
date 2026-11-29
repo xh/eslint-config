@@ -77,9 +77,9 @@ pinned to a commit SHA that Dependabot keeps current. `.github/scripts/smoke-tes
 throwaway fixture with known violations and asserts the expected rules fire - run it locally
 after dependency updates.
 
-Publishing auth: npm allows only one trusted publisher config per package, and this package's
-should name `deployRelease.yml` - releases use OIDC trusted publishing (with provenance), with
-the `NPM_TOKEN` repo secret as fallback. Snapshots publish with `NPM_TOKEN` only.
+Publishing auth: both deploy workflows publish via npm trusted publishing (OIDC), with
+provenance. The package has a trusted publisher config for each workflow file, and token
+publishing is disabled on npm. There is no `NPM_TOKEN` fallback.
 
 ### Versioning and changelog
 

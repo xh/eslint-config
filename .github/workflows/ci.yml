@@ -19,9 +19,11 @@ jobs:
 
         # Installs the pnpm version pinned in package.json; install runs separately below.
         - name: Setup pnpm
-          uses: pnpm/setup@v2
+          uses: pnpm/setup@v3
           with:
               install: false
+              # v3 installs Node from .nvmrc by default. Skip that - setup-node below owns Node.
+              node-version-file: false
 
         - name: Setup Node.js
           uses: actions/setup-node@v7
