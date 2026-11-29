@@ -1,19 +1,6 @@
 # Changelog
 
-## v9.0.0-SNAPSHOT
-
-### ⚙️ Technical
-
-* Snapshot and release builds now publish to npm only via trusted publishing (OIDC), with
-  provenance. The `NPM_TOKEN` fallback is gone.
-* Repo tooling moved to pnpm 12.
-* Updated the workflows to `pnpm/setup` v3 and the hoist-dev-utils v16.6 shared actions. GitHub
-  releases now lead with the version's notes from this changelog.
-* Set `parserOptions.projectService` to `true`. It was an array, which the parser read as an
-  empty options object, so lint behavior does not change.
-* TypeScript stays on 6.0. TypeScript 7.0 ships without a compiler API, so `typescript-eslint`
-  cannot load it. Apps can build with TypeScript 7 - type-aware lint rules use the TypeScript 6
-  bundled here.
+## v8.2.0 - 2026-11-28
 
 ### 📚 Libraries
 
