@@ -90,3 +90,6 @@ publishing is disabled on npm. There is no `NPM_TOKEN` fallback.
 - Changelog entries use the emoji section headings seen in existing entries
   (`### 💥 Breaking Changes`, `### 📚 Libraries`, etc.), with libraries listed as
   `* package-name: \`oldMajor.oldMinor -> newMajor.newMinor\``.
+- Write changelog entries for developers who consume this package. List only changes they can
+  see: rules, dependencies, and config behavior. Leave out repo tooling, CI and publishing
+  changes, and changes with no effect on lint results.
