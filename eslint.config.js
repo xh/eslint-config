@@ -96,7 +96,8 @@ module.exports = defineConfig(
     {
         files: ['**/*.ts', '**/*.tsx'],
         languageOptions: {
-            parserOptions: {projectService: ['./tsconfig.json']}
+            // Type info for each file comes from its nearest tsconfig.json.
+            parserOptions: {projectService: true}
         },
         // Note: Remember to disable the base rules when enabling the ts version
         rules: {
