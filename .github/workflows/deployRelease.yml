@@ -98,7 +98,7 @@ jobs:
         # The tag points to a commit where package.json still has the SNAPSHOT version -
         # intentional, the version bump is never committed back.
         - name: Create tag and GitHub release
-          uses: xh/hoist-dev-utils/.github/actions/create-tag-and-github-release@3e286bdc09b126ef9b51a34415a73cc44ed5374d # master
+          uses: xh/hoist-dev-utils/.github/actions/create-tag-and-github-release@a3b9098e17b07f3d4659b72dcfd7233c66c03dd2 # master
           with:
               version: ${{ inputs.version }}
               is-hotfix: ${{ inputs.is-hotfix }}
