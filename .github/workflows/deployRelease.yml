@@ -48,7 +48,7 @@ jobs:
         # Needs the full tag history fetched above. Shared XH action, SHA-pinned -
         # Dependabot keeps it current.
         - name: Validate release version
-          uses: xh/hoist-dev-utils/.github/actions/validate-release-version@3e286bdc09b126ef9b51a34415a73cc44ed5374d # master
+          uses: xh/hoist-dev-utils/.github/actions/validate-release-version@a3b9098e17b07f3d4659b72dcfd7233c66c03dd2 # master
           with:
               version: ${{ inputs.version }}
               is-hotfix: ${{ inputs.is-hotfix }}
