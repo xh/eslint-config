@@ -84,9 +84,14 @@ publishing is disabled on npm. There is no `NPM_TOKEN` fallback.
 ### Versioning and changelog
 
 - `develop` branch for feature work, `master` for releases.
-- Version follows `MAJOR.MINOR.PATCH-SNAPSHOT` between releases. The topmost `CHANGELOG.md` entry
-  covers unreleased work under the SNAPSHOT version with no date; it gets the final version and
-  date at release time.
+- `develop` always holds the next major version as a snapshot, in the Maven style. For example,
+  `develop` stays on `9.0.0-SNAPSHOT` while 8.x releases ship. Minor and patch releases never move
+  it. This matches hoist-react and all other XH libraries.
+- A release without breaking changes goes out as the next minor or patch from the latest tag. Keep
+  `package.json` on the snapshot, because Deploy Release sets the published version. After a major
+  release, bump `package.json` on `develop` to the next major snapshot.
+- The topmost `CHANGELOG.md` entry covers unreleased work under the `## vN.0.0-SNAPSHOT` heading,
+  with no date. At release time it gets the version actually released and its date.
 - Changelog entries use the emoji section headings seen in existing entries
   (`### 💥 Breaking Changes`, `### 📚 Libraries`, etc.), with libraries listed as
   `* package-name: \`oldMajor.oldMinor -> newMajor.newMinor\``.
