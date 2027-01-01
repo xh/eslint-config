@@ -2,6 +2,12 @@
 
 ## v9.0.0-SNAPSHOT
 
+### 💥 Breaking Changes
+
+* Enabled four rules that flag code that runs a string as script, a common injection risk:
+  `no-eval`, `no-implied-eval`, `no-new-func`, and `no-script-url`. Apps that use these patterns
+  will see new lint errors.
+
 ### 📚 Libraries
 
 * eslint: `10.16 -> 10.17`

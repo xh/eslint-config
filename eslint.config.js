@@ -89,7 +89,13 @@ module.exports = defineConfig(
             'curly': ['error', 'multi-line'],
             'no-spaced-func': 'error',
             'block-scoped-var': 'error',
-            'no-return-await': 'error'
+            'no-return-await': 'error',
+
+            // Security - flag code that runs a string as script, a common injection risk.
+            'no-eval': 'error',
+            'no-implied-eval': 'error',
+            'no-new-func': 'error',
+            'no-script-url': 'error'
         }
     },
     // Run typescript-specific rules only on typescript files

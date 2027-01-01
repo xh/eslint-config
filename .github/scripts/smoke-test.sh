@@ -41,6 +41,14 @@ export function useMyThing(id) {
 }
 EOF
 
+# Expect: no-eval, no-implied-eval, no-new-func, no-script-url
+cat > "$FIXTURE/sampleEval.ts" <<'EOF'
+eval('1');
+setTimeout('run()', 1);
+export const fn = new Function('return 1');
+export const url = 'javascript:void(0)';
+EOF
+
 set +e
 OUT="$(cd "$FIXTURE" && "$REPO/node_modules/.bin/eslint" . 2>&1)"
 STATUS=$?
@@ -52,7 +60,8 @@ if [ $STATUS -eq 0 ]; then
     exit 1
 fi
 
-for RULE in 'no-unused-vars' '@typescript-eslint/return-await' 'react-hooks/exhaustive-deps'; do
+for RULE in 'no-unused-vars' '@typescript-eslint/return-await' 'react-hooks/exhaustive-deps' \
+    'no-eval' 'no-implied-eval' 'no-new-func' 'no-script-url'; do
     if ! grep -qF "$RULE" <<< "$OUT"; then
         echo "::error::Expected rule '$RULE' to fire against fixture, but it did not."
         echo "$OUT"
