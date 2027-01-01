@@ -6,7 +6,7 @@
 
 * eslint: `10.16 -> 10.17`
 * globals: `17.14 -> 17.15`
-* typescript-eslint: `8.74 -> 8.76`
+* typescript-eslint: `8.74 -> 8.79`
 
 ## v8.2.0 - 2026-11-28
 
