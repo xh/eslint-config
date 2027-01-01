@@ -8,7 +8,8 @@ lint config and toolchain. ESLint and all required plugins are direct dependenci
 package, so apps need only depend on `@xh/eslint-config` and extend it from their own
 `eslint.config.js`. See <https://eslint.org/docs/latest/extend/shareable-configs>.
 
-----
-📫☎️🌎 info@xh.io | <https://xh.io/contact>
+---
 
-Copyright © 2026 Extremely Heavy Industries Inc.
+info@xh.io | <https://xh.io>
+
+Copyright Extremely Heavy Industries, Inc.
