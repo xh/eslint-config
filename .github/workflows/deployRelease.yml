@@ -23,11 +23,45 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
-    build:
+    # Runs third-party code (dependency install, ESLint), so it must never get `id-token: write`.
+    test:
         # Guards against accidental release from develop. Requires master for standard
         # releases and a branch other than master (or develop) when is-hotfix is set.
+        # A skip here also skips the publish job.
         if: github.ref != 'refs/heads/develop' && ((github.ref == 'refs/heads/master') != inputs.is-hotfix)
 
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+
+        steps:
+        - uses: actions/checkout@v7
+
+        # Installs the pnpm version pinned in package.json; install runs separately below.
+        - name: Setup pnpm
+          uses: pnpm/setup@v3
+          with:
+              install: false
+              # v3 installs Node from .nvmrc by default. Skip that - setup-node below owns Node.
+              node-version-file: false
+
+        - name: Setup Node.js
+          uses: actions/setup-node@v7
+          with:
+              node-version-file: '.nvmrc'
+              cache: 'pnpm'
+
+        - name: Install dependencies
+          run: pnpm install --frozen-lockfile
+
+        - name: Smoke test config
+          run: bash .github/scripts/smoke-test.sh
+
+    # Can publish to npm, so it must never install dependencies or restore a cache. The package has
+    # no build step and needs neither.
+    publish:
+
+        needs: test
         runs-on: ubuntu-latest
         permissions:
             contents: write
@@ -53,7 +87,7 @@ jobs:
               version: ${{ inputs.version }}
               is-hotfix: ${{ inputs.is-hotfix }}
 
-        # Installs the pnpm version pinned in package.json; install runs separately below.
+        # Installs the pnpm version pinned in package.json.
         - name: Setup pnpm
           uses: pnpm/setup@v3
           with:
@@ -66,13 +100,7 @@ jobs:
           with:
               node-version-file: '.nvmrc'
               registry-url: 'https://registry.npmjs.org'
-              cache: 'pnpm'
-
-        - name: Install dependencies
-          run: pnpm install --frozen-lockfile
-
-        - name: Smoke test config
-          run: bash .github/scripts/smoke-test.sh
+              package-manager-cache: false
 
         # Version passed positionally - the legacy `--new-version` flag is no longer recognized.
         - name: Set release version in package.json

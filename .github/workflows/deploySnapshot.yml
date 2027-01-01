@@ -20,18 +20,12 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    build:
+    # Runs third-party code (dependency install, ESLint), so it must never get `id-token: write`.
+    test:
 
         runs-on: ubuntu-latest
         permissions:
             contents: read
-            # Lets pnpm publish via npm trusted publishing (OIDC), with provenance. npm only
-            # honors the token if a trusted publisher on the package names this workflow.
-            id-token: write
-        # setup-node's .npmrc references ${NODE_AUTH_TOKEN} - a placeholder keeps pnpm from
-        # warning. No real npm token is provided - publish authenticates via OIDC.
-        env:
-            NODE_AUTH_TOKEN: 'unused-outside-publish'
 
         steps:
         - uses: actions/checkout@v7
@@ -48,7 +42,6 @@ jobs:
           uses: actions/setup-node@v7
           with:
               node-version-file: '.nvmrc'
-              registry-url: 'https://registry.npmjs.org'
               cache: 'pnpm'
 
         - name: Install dependencies
@@ -56,6 +49,40 @@ jobs:
 
         - name: Smoke test config
           run: bash .github/scripts/smoke-test.sh
+
+    # Can publish to npm, so it must never install dependencies or restore a cache. The package has
+    # no build step and needs neither.
+    publish:
+
+        needs: test
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            # Lets pnpm publish via npm trusted publishing (OIDC), with provenance. npm only
+            # honors the token if a trusted publisher on the package names this workflow.
+            id-token: write
+        # setup-node's .npmrc references ${NODE_AUTH_TOKEN} - a placeholder keeps pnpm from
+        # warning. No real npm token is provided - publish authenticates via OIDC.
+        env:
+            NODE_AUTH_TOKEN: 'unused-outside-publish'
+
+        steps:
+        - uses: actions/checkout@v7
+
+        # Installs the pnpm version pinned in package.json.
+        - name: Setup pnpm
+          uses: pnpm/setup@v3
+          with:
+              install: false
+              # v3 installs Node from .nvmrc by default. Skip that - setup-node below owns Node.
+              node-version-file: false
+
+        - name: Setup Node.js
+          uses: actions/setup-node@v7
+          with:
+              node-version-file: '.nvmrc'
+              registry-url: 'https://registry.npmjs.org'
+              package-manager-cache: false
 
         # Shared XH action, SHA-pinned - Dependabot keeps it current.
         - name: Prepare snapshot version
